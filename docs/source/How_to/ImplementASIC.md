@@ -19,6 +19,7 @@ make asic
 A Librelane integration of `x-heep` can perform a full ASIC open-source flow, thus not relying on any proprietary tools.
 
 The whole integration is based on the [ihp-sg13g2-librelane-template](https://github.com/IHP-GmbH/ihp-sg13g2-librelane-template). In particular, the PDN config files and SDC files are the one found in this repo, templated and adapted to `x-heep`.
+This relies on the [x-heep fork of edalize](https://github.com/x-heep/edalize), which contains templates for Design Compiler and OpenRoad. It is the edalize that `util/python-requirements.txt` (and therefore the conda environment and the `make venv` virtual environment) installs.
 
 There are currently two Librelane implementations, targeting the IHP-SG13G2 PDK:
 - The `asic-librelane-chip-ihp` target whose goal is to implement the microcontroller itself as a full chip, without the external extensions (no CVXIF, no external peripherals, ...). This flow is based on the Librelane [`Chip`](https://librelane.readthedocs.io/en/latest/reference/flows.html#chip) flow. It is aimed at people wanting to use `x-heep` as a standalone microcontroller, without extending it beyond the already implemented peripherals.

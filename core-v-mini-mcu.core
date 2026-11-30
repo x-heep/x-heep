@@ -16,7 +16,7 @@ filesets:
     - openhwgroup:cve2:cve2_top
     - pulp-platform.org:ip:gpio
     - pulp-platform.org::common_cells
-    - pulp-platform.org::axi:0.39.9
+    - pulp-platform.org::axi
     - pulp-platform.org::riscv_dbg
     - pulp-platform.org::register_interface
     - openhwgroup.org:ip:soc_ctrl
@@ -258,7 +258,15 @@ parameters:
     datatype: bool
     paramtype: vlogdefine
     default: false
+  FPGA_AUBOARD_15P:
+    datatype: bool
+    paramtype: vlogdefine
+    default: false
   FPGA_VPK180:
+    datatype: bool
+    paramtype: vlogdefine
+    default: false
+  FPGA_BERGEN:
     datatype: bool
     paramtype: vlogdefine
     default: false
@@ -285,11 +293,17 @@ parameters:
     datatype: bool
     paramtype: vlogdefine
     description: |
-      Include the Vitis HLS-generated dot_product example accelerator in
-      the testbench. Enable with `--flag use_hls_example`, which also
-      triggers the generate_hls_dot_product pre-build hook (runs Vitis
-      HLS) and pulls in epfl:ip:dot_product -- so without the flag,
-      building/simulating X-HEEP never requires Vitis HLS to be installed.
+      Include the HLS-generated dot_product example accelerator in the
+      testbench / FPGA top. Enable it with `--flag use_hls_example` plus the
+      flag of the HLS tool that must generate it:
+        --flag use_hls_example --flag use_vitis_hls       (Vitis HLS)
+        --flag use_hls_example --flag use_bambu_hls       (Bambu HLS, open source)
+        --flag use_hls_example --flag use_dynamatic_hls   (Dynamatic, open source)
+      `use_hls_example` defines this macro and pulls in epfl:ip:dot_product;
+      the tool flag selects the tool-specific RTL (epfl:ip:dot_product_vitis /
+      _bambu / _dynamatic) and triggers its generate_hls_dot_product_*
+      pre-build hook. Without the flags, building/simulating X-HEEP never
+      requires any HLS tool. See docs/source/FPGA/HLS_DotProduct_Example.md.
     default: false
 
 scripts:
@@ -314,10 +328,22 @@ scripts:
     cmd:
     - python
     - ../../../scripts/sim/vcs/patch_vcs_ams_Makefile.py
-  generate_hls_dot_product:
+  # HLS example: run the selected HLS tool and (re)generate its core. Needs
+  # Vivado's and Vitis HLS's settings64.sh sourced for Vitis; Bambu and
+  # Dynamatic only need Docker (or BAMBU=/path/to/bambu,
+  # DYNAMATIC_DIR=/path/to/dynamatic).
+  generate_hls_dot_product_vitis:
     cmd:
     - bash
     - ../../../hw/fpga/hls/vitis/dot_product/generate_core.sh
+  generate_hls_dot_product_bambu:
+    cmd:
+    - bash
+    - ../../../hw/fpga/hls/bambu/dot_product/generate_core.sh
+  generate_hls_dot_product_dynamatic:
+    cmd:
+    - bash
+    - ../../../hw/fpga/hls/dynamatic/dot_product/generate_core.sh
 
   patch_vpk_run:
     cmd:
@@ -381,7 +407,9 @@ targets:
         - ams_sim? (pre_patch_vcs_ams_Makefile)
         - tool_xcelium? (pre_build_uartdpi)
         - tool_xcelium? (pre_build_remote_bitbang)
-        - use_hls_example? (generate_hls_dot_product)
+        - use_vitis_hls? (generate_hls_dot_product_vitis)
+        - use_bambu_hls? (generate_hls_dot_product_bambu)
+        - use_dynamatic_hls? (generate_hls_dot_product_dynamatic)
       pre_run:
         - remove_uart_log
       post_run:
@@ -636,12 +664,32 @@ targets:
     - use_hls_example ? (USE_HLS_EXAMPLE=true)
     hooks:
       pre_build:
-        - use_hls_example? (generate_hls_dot_product)
+        - use_vitis_hls? (generate_hls_dot_product_vitis)
+        - use_bambu_hls? (generate_hls_dot_product_bambu)
+        - use_dynamatic_hls? (generate_hls_dot_product_dynamatic)
     tools:
       vivado:
         part: xc7z020clg400-1
         board_part: tul.com.tw:pynq-z2:part0:1.0
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/esl_epfl_pynq_z2_board_files]
+    toplevel: [xilinx_core_v_mini_mcu_wrapper]
+
+  bergen:
+    <<: *default_target
+    default_tool: vivado
+    description: NewAE CW310 Bergen Board
+    filesets_append:
+    - x_heep_system
+    - rtl-fpga
+    parameters:
+    - SYNTHESIS=true
+    - REMOVE_OBI_FIFO
+    - FPGA_SYNTHESIS=true
+    - FPGA_BERGEN=true
+    - NO_DDR_CLK_PORTS=true
+    tools:
+      vivado:
+        part: xc7k410tfbg676-1
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
 
   zcu104:
@@ -722,6 +770,24 @@ targets:
         part: xc7k325tffg900-2
         board_part: digilentinc.com:genesys2:part0:1.1
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/genesys2]
+    toplevel: [xilinx_core_v_mini_mcu_wrapper]
+
+  auboard-15p:
+    <<: *default_target
+    default_tool: vivado
+    description: Avnet (Tria) AUBoard-15P, Artix UltraScale+ AU15P
+    filesets_append:
+    - x_heep_system
+    - rtl-fpga
+    parameters:
+    - SYNTHESIS=true
+    - REMOVE_OBI_FIFO
+    - FPGA_SYNTHESIS=true
+    - FPGA_AUBOARD_15P=true
+    - NO_DDR_CLK_PORTS=true
+    tools:
+      vivado:
+        part: xcau15p-ffvb676-2-e
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
 
   vpk180:

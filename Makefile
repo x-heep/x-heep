@@ -79,7 +79,7 @@ LINKER ?= on_chip
 TARGET ?= sim
 
 # Mcu-gen configuration files
-X_HEEP_CFG  ?= configs/general.hjson
+X_HEEP_CFG  ?= configs/general.py
 PADS_CFG ?= configs/pad_cfg.py
 
 # MCU-Gen template files to generate
@@ -173,7 +173,7 @@ conda: util/conda_environment.yml
 ## @param BUS=[onetoM(default),NtoM]
 ## @param MEMORY_BANKS=[2(default)to(16-MEMORY_BANKS_IL)]
 ## @param MEMORY_BANKS_IL=[0(default),2,4,8]
-## @param X_HEEP_CFG=[configs/general.hjson(default),<path-to-config-file>]
+## @param X_HEEP_CFG=[configs/general.py(default),<path-to-config-file>]
 mcu-gen:
 	$(PYTHON) util/xheep_gen/mcu_gen.py --config $(X_HEEP_CFG) --pads_cfg $(PADS_CFG) --outtpl "$(MCU_GEN_TEMPLATES)" --externaltpl "$(EXTERNAL_MCU_GEN_TEMPLATES)" --cpu $(CPU) --bus $(BUS) --memorybanks $(MEMORY_BANKS) --memorybanks_il $(MEMORY_BANKS_IL)
 
@@ -182,6 +182,7 @@ mcu-gen:
 
 	$(MAKE) verible
 	$(MAKE) format-python
+	@$(PYTHON) util/xheep_gen/print_mcu_config.py --config $(X_HEEP_CFG) --pads_cfg $(PADS_CFG) --cpu $(CPU) --bus $(BUS) --memorybanks $(MEMORY_BANKS) --memorybanks_il $(MEMORY_BANKS_IL)
 
 ## Display mcu_gen.py help
 mcu-gen-help:
@@ -205,7 +206,7 @@ format-python:
 
 ## Generates the build folder in sw using CMake to build (compile and linking)
 ## @param PROJECT=<folder_name_of_the_project_to_be_built>
-## @param TARGET=sim(default),systemc,pynq-z2,nexys-a7-100t,genesys2,aup-zu3,zcu102,zcu104
+## @param TARGET=sim(default),systemc,pynq-z2,nexys-a7-100t,genesys2,aup-zu3,auboard-15p,zcu102,zcu104
 ## @param LINKER=on_chip(default),flash_load
 ## @param COMPILER=gcc(default),clang
 ## @param COMPILER_PREFIX=riscv32-corev-(default),riscv32-unknown-
@@ -317,7 +318,7 @@ questasim-run-opt-app: app
 ## @section Vivado
 
 ## Builds (synthesis and implementation) the bitstream for the FPGA version using Vivado
-## @param FPGA_BOARD=pynq-z2,nexys-a7-100t,genesys2,aup-zu3,zcu102,zcu104,vpk180
+## @param FPGA_BOARD=pynq-z2,nexys-a7-100t,genesys2,aup-zu3,auboard-15p,zcu102,zcu104,vpk180
 ## @param FUSESOC_FLAGS=--flag=<flagname>
 vivado-fpga:
 	$(FUSESOC) --cores-root $(FUSESOC_CORES_ROOT) run --no-export --target=$(FPGA_BOARD) $(FUSESOC_FLAGS) --build openhwgroup.org:systems:core-v-mini-mcu $(FUSESOC_PARAM) 2>&1 | tee buildvivado.log
@@ -326,7 +327,7 @@ vivado-fpga-nobuild:
 	$(FUSESOC) --cores-root $(FUSESOC_CORES_ROOT) run --no-export --target=$(FPGA_BOARD) $(FUSESOC_FLAGS) --setup openhwgroup.org:systems:core-v-mini-mcu $(FUSESOC_PARAM) 2>&1 | tee buildvivado.log
 
 ## Loads the generated bitstream into the FPGA
-## @param FPGA_BOARD=pynq-z2,nexys-a7-100t,genesys2,aup-zu3,zcu102,zcu104,vpk180
+## @param FPGA_BOARD=pynq-z2,nexys-a7-100t,genesys2,aup-zu3,auboard-15p,zcu102,zcu104,vpk180
 vivado-fpga-pgm:
 	$(FUSESOC) --cores-root $(FUSESOC_CORES_ROOT) run --no-export --target=$(FPGA_BOARD) $(FUSESOC_FLAGS) --run openhwgroup.org:systems:core-v-mini-mcu $(FUSESOC_PARAM) 2>&1 | tee programfpga.log
 
@@ -462,7 +463,7 @@ gdb_connect:
 ## Run the tests for X-HEEP. Cleans and rebuilds all the project.
 .PHONY: test
 test:
-	$(MAKE) mcu-gen X_HEEP_CFG=configs/ci.hjson
+	$(MAKE) mcu-gen X_HEEP_CFG=configs/ci.py
 	$(RM) test/*.log
 	$(PYTHON) test/test_apps/test_apps.py $(TEST_FLAGS) 2>&1 | tee test/test_apps/test_apps.log
 	@echo "You can also find the output in test/test_apps/test_apps.log"
@@ -516,14 +517,25 @@ vendor-clean:
 
 ## @section Cleaning commands
 
+# generate_core.sh of every HLS flow. Each one must handle the 'clean' argument
+# without running (or needing) the HLS tool.
+HLS_GENERATE_CORE_SCRIPTS = $(mkfile_path)/hw/fpga/hls/vitis/dot_product/generate_core.sh \
+                            $(mkfile_path)/hw/fpga/hls/bambu/dot_product/generate_core.sh \
+                            $(mkfile_path)/hw/fpga/hls/dynamatic/dot_product/generate_core.sh
+
 ## Remove the sw build folder
 .PHONY: clean-app
 clean-app:
 	$(RM) -r sw/build
 
+## Remove the HLS-generated RTL, projects and logs (needs none of the HLS tools, nor Docker)
+.PHONY: clean-hls
+clean-hls:
+	@for script in $(HLS_GENERATE_CORE_SCRIPTS); do $$script clean || exit 1; done
+
 ## Remove the build folders
 .PHONY: clean
-clean: clean-app
+clean: clean-app clean-hls
 	$(RM) -r $(BUILD_DIR)
 	$(RM) $(MCU_GEN_OUTPUTS) $(EXTERNAL_MCU_GEN_OUTPUTS)
 	find . -type f -name "*_reg_gen.cache" -delete

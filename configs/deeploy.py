@@ -51,10 +51,10 @@ from interrupts.interrupts import Interrupts
 def config():
     system = XHeep()
 
-    system.set_bus_type(BusType.onetoM)
+    system.set_bus_type(BusType.NtoM)
 
     # system.set_cpu(cv32e20(rv32e=False, rv32m="RV32MSlow"))
-    system.set_cpu(cv32e40p(fpu=True, fpu_addmul_lat=2))
+    system.set_cpu(cv32e40p(fpu=True))
 
     memory_ss = MemorySS()
     memory_ss.add_ram_banks([64] * 8)

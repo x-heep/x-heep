@@ -108,18 +108,9 @@ You can set up Deeploy either manually or by using an existing Docker image.
    export TOOLCHAIN_INSTALL_DIR=/path/to/riscv-toolchain
    ```
 
-4. Generate X-HEEP using your desired configuration. `configs/deeploy.py` provides a moderate default configuration:
-
-   ```sh
-   make mcu-gen X_HEEP_CFG=configs/deeploy.py
-   ```
+4. Make sure the X-HEEP setup is complete. Refer to the [installation guide](../GettingStarted/Setup.md).
 
 
-5. Optionally, build Verilator to simulate the compiled program:
-
-   ```sh
-   make verilator-build
-   ```
 
 ### Docker setup
 
@@ -153,6 +144,18 @@ Alternatively, you can use the X-HEEP Docker image provided by Deeploy.
    ```
 
 ### Compile and Simulate
+
+Before compiling apps, make sure you have generated X-HEEP with the appropriate configurations. `configs/deeploy.py` provides a moderate default configuration:
+
+```sh
+make mcu-gen X_HEEP_CFG=configs/deeploy.py
+```
+
+Optionally, build Verilator to simulate the compiled program:
+
+```sh
+make verilator-build
+```
 
 You can compile and simulate your ONNX model using the following script:
 

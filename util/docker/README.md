@@ -27,6 +27,41 @@ To use the Docker container to build X-HEEP and run applications on it, follow t
 
 3. Follow X-HEEP [documentation](https://x-heep.readthedocs.io/en/latest/index.html) to generate the RTL of the SoC, build the simulation model, and run applications.
 
+## Use a Host Vivado Installation
+
+Pass the absolute path to your host Vivado installation as `VIVADO_ROOT` to enable
+FPGA synthesis and implementation inside the container. Vivado must already be
+installed on the host with support for the target FPGA device.
+
+From the repository root, start the container with the path to the Vivado
+directory:
+
+```bash
+make -C util/docker docker-run VIVADO_ROOT=/tools/Xilinx/2025.2/Vivado
+```
+
+If the Vivado environment has already been loaded in your host shell, use its
+`XILINX_VIVADO` variable instead:
+
+```bash
+make -C util/docker docker-run VIVADO_ROOT="$XILINX_VIVADO"
+```
+
+The command makes the host installation available and activates Vivado inside the
+container without additional flags. Once inside, generate the MCU and launch the
+FPGA flow, for example for the Nexys A7-100T:
+
+```bash
+make mcu-gen
+make vivado-fpga-nobuild FPGA_BOARD=nexys-a7-100t
+make vivado-fpga FPGA_BOARD=nexys-a7-100t
+```
+
+Replace `nexys-a7-100t` with your supported board. The `vivado-fpga-nobuild` target
+prepares the Vivado project; `vivado-fpga` runs synthesis and implementation to
+generate the bitstream. Build outputs remain in the mounted repository on the
+host. Without `VIVADO_ROOT`, the container starts without enabling Vivado.
+
 ## Modify the Image (for the Maintainers)
 
 For testing purposes, the container can be built locally. To upgrade the tools included in the Docker container, edit the [`dockerfile`](./dockerfile). Once you are happy with your changes, you can build the image with:

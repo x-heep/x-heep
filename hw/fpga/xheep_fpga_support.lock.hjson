@@ -8,7 +8,7 @@
 {
   upstream:
   {
-    url: https://github.com/x-heep/x-heep-fpga-support.git
-    rev: ad792776c675061b65d167dc815fabc132f4af94
+    url: https://github.com/mohasnik/x-heep-fpga-support.git
+    rev: 8aeb2baeea82ecfab60b433db1ebfb31974f0b33
   }
 }

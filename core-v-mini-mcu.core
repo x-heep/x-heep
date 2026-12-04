@@ -512,6 +512,7 @@ targets:
     tools:
       vivado:
         part: xc7a100tcsg324-1
+        pgm: vivado
         board_part: digilentinc.com:nexys-a7-100t:part0:1.3
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/esl_epfl_nexys_a7_100t_board_files]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -536,6 +537,7 @@ targets:
     tools:
       vivado:
         part: xc7z020clg400-1
+        pgm: vivado
         board_part: tul.com.tw:pynq-z2:part0:1.0
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/esl_epfl_pynq_z2_board_files]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -556,6 +558,7 @@ targets:
     tools:
       vivado:
         part: xc7k410tfbg676-1
+        pgm: vivado
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
 
   zcu104:
@@ -574,6 +577,7 @@ targets:
     tools:
       vivado:
         part: xczu7ev-ffvc1156-2-e
+        pgm: vivado
         board_part: xilinx.com:zcu104:part0:1.0
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/esl_epfl_zcu104_board_files]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -594,6 +598,7 @@ targets:
     tools:
       vivado:
         part: xczu9eg-ffvb1156-2-e
+        pgm: vivado
         board_part: xilinx.com:zcu102:part0:3.3
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/zcu102]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -614,6 +619,7 @@ targets:
     tools:
       vivado:
         part: xczu3eg-sfvc784-2-e
+        pgm: vivado
         board_part: realdigital.org:aup-zu3-8gb:part0:1.0
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/aup-zu3-8gb/1.0]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -634,6 +640,7 @@ targets:
     tools:
       vivado:
         part: xc7k325tffg900-2
+        pgm: vivado
         board_part: digilentinc.com:genesys2:part0:1.1
         board_repo_paths: [../../../hw/fpga/xheep_fpga_support/board_files/genesys2]
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
@@ -654,6 +661,7 @@ targets:
     tools:
       vivado:
         part: xcau15p-ffvb676-2-e
+        pgm: vivado
     toplevel: [xilinx_core_v_mini_mcu_wrapper]
 
   vpk180:

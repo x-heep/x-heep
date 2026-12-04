@@ -6,8 +6,8 @@
   target_dir: "xheep_fpga_support",
 
   upstream: {
-    url: "https://github.com/x-heep/x-heep-fpga-support.git",
-    rev: "f5118e333aa8333f1cf456fa240d6bb75827b36b",
+    url: "git@github.com:danivz/x-heep-fpga-support.git",
+    rev: "fix-memory-generation",
   },
 
 }

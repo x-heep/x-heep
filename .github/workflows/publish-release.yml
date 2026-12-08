@@ -49,8 +49,17 @@ jobs:
           gh release edit $TAG --draft=false --target ${{ github.sha }}
 
       - name: Delete Source Branch
+        env:
+          BRANCH: ${{ github.head_ref }}
         run: |
-          git push -d origin ${{ github.head_ref }}
+          # The branch may already have been deleted by GitHub when the PR
+          # was merged, so only delete it if it still exists.
+          if git ls-remote --heads origin "$BRANCH" | grep -q "$BRANCH"; then
+            echo "Branch '$BRANCH' still exists, deleting it."
+            git push -d origin "$BRANCH"
+          else
+            echo "Branch '$BRANCH' no longer exists, nothing to delete."
+          fi
 
   tag-latest:
     name: Tag 'Latest' Docker Image

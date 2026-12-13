@@ -23,3 +23,6 @@ git+https://github.com/edge-group-polito/rv_profile.git@c75abbed6d09a2c896492273
 
 # Area Plot
 git+https://github.com/edge-group-polito/area-plot-post-syn.git@bde3b3ea593c06329664213085e272039a8c420c
+
+# PDK downloader (make pdk)
+ciel==3.0.0

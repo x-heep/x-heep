@@ -30,3 +30,21 @@ init_gcc
 
 # Update PATH to include installed tools
 export PATH=$TOOL_PATH:$PATH
+
+# Enable Vivado only when its host installation was explicitly mounted.
+if [ -n "${VIVADO_ROOT:-}" ]; then
+    if [ ! -r "$VIVADO_ROOT/settings64.sh" ]; then
+        printf 'Cannot read Vivado settings: %s/settings64.sh\n' "$VIVADO_ROOT" >&2
+        return 1
+    fi
+    source "$VIVADO_ROOT/settings64.sh"
+
+    # Vitis adds a directory named python to PATH; keep Conda's interpreter first.
+    export PATH="$CONDA_PREFIX/bin:$PATH"
+
+    # Preload system libudev to avoid Vivado host-information allocator crashes.
+    case ":${LD_PRELOAD:-}:" in
+        *:/lib/x86_64-linux-gnu/libudev.so.1:*) ;;
+        *) export LD_PRELOAD="/lib/x86_64-linux-gnu/libudev.so.1${LD_PRELOAD:+:$LD_PRELOAD}" ;;
+    esac
+fi

@@ -1,4 +1,4 @@
-# Authors: Luigi Giuffrida, Michele Caon
+# Authors: Luigi Giuffrida, Michele Caon, Jose Luis Mira
 
 FROM condaforge/miniforge3:latest AS conda-source
 
@@ -32,6 +32,14 @@ RUN --mount=type=cache,target=/var/cache/apt \
         lcov libelf1 libelf-dev libftdi1-2 libssl-dev libglib2.0-dev libudev-dev libusb-1.0-0 \
         lsb-release texinfo bc zlib1g-dev picocom python3-venv python3-dev git \
         wget python3 make coreutils libfindbin-libs-perl g++ curl
+
+# Runtime libraries for host-mounted Vivado; Vivado itself is not installed here.
+RUN --mount=type=cache,target=/var/cache/apt \
+    --mount=type=cache,target=/var/lib/apt/lists \
+    apt-get update && apt-get install -y --no-install-recommends \
+        libfontconfig1 libfreetype6 libice6 libncurses5 libpixman-1-0 libsm6 \
+        libtinfo5 libx11-6 libxext6 libxi6 libxrender1 libxtst6 locales && \
+    localedef -i en_US -f UTF-8 en_US.UTF-8
 
 # Install X-HEEP GCC/LLVM RISC-V toolchain
 RUN --mount=type=bind,source=${TOOLCHAIN_PATH},target=${TOOLCHAIN_PATH} \

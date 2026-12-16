@@ -31,39 +31,38 @@ filesets:
     - rtl/pad_cell_inout_xilinx.sv
     file_type: systemVerilogSource
 
+  ip-fpga-sram:
+    files:
+    - scripts/generate_sram.tcl
+    file_type: tclSource
+
   ip-fpga-pynq-z2:
     files:
-    - scripts/pynq-z2/generate_sram.tcl
     - scripts/pynq-z2/xilinx_generate_clk_wizard.tcl
     file_type: tclSource
 
   ip-fpga-bergen:
     files:
     - scripts/bergen/xilinx_generate_clk_wizard.tcl
-    - scripts/generate_sram.tcl
     file_type: tclSource
 
   ip-fpga-nexys:
     files:
-    - scripts/nexys/generate_sram.tcl
     - scripts/nexys/xilinx_generate_clk_wizard.tcl
     file_type: tclSource
 
   ip-fpga-zcu104:
     files:
-    - scripts/zcu104/generate_sram.tcl
     - scripts/zcu104/xilinx_generate_clk_wizard.tcl
     file_type: tclSource
 
   ip-fpga-zcu102:
     files:
-    - scripts/zcu102/generate_sram.tcl
     - scripts/zcu102/xilinx_generate_clk_wizard.tcl
     file_type: tclSource
   
   ip-fpga-vpk180:
     files:
-    - scripts/vpk180/generate_sram.tcl
     - scripts/vpk180/xilinx_generate_clk_wizard.tcl
     - "PS_ENABLE ? (scripts/vpk180/xilinx_generate_ps_wizard.tcl)"
     file_type: tclSource
@@ -80,7 +79,6 @@ filesets:
 
   ip-fpga-auboard-15p:
     files:
-    - scripts/auboard-15p/generate_sram.tcl
     - scripts/auboard-15p/xilinx_generate_clk_wizard.tcl
     file_type: tclSource
 
@@ -180,6 +178,7 @@ targets:
     filesets:
     - rtl-fpga
     - ip-fpga
+    - ip-fpga-sram
     - target_pynq-z2 ? (ip-fpga-pynq-z2)
     - target_pynq-z2 ? (xdc-fpga-pynq-z2)
     - target_pynq-z2 ? (tcl-fpga-ps-utils)

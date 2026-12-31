@@ -56,7 +56,7 @@ module fast_intr_ctrl #(
           hw2reg.fast_intr_clear.d[i] = 1'b0;
         end else begin
           fast_intr_pending_de[i] = 1'b0;
-          hw2reg.fast_intr_pending.d[i] = 1'b0;
+          hw2reg.fast_intr_pending.d[i] = reg2hw.fast_intr_pending.q[i];
           fast_intr_clear_de[i] = 1'b0;
           hw2reg.fast_intr_clear.d[i] = 1'b0;
         end
